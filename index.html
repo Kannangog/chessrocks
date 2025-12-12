@@ -1,0 +1,2496 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHESSROCKS - India's Best Personalized Online Chess Coaching</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <style>
+        :root {
+            --primary: #1A5F7A;
+            --primary-light: #2D8F9D;
+            --secondary: #FFD166;
+            --accent: #06D6A0;
+            --accent-light: #7EE0D6;
+            --white: #FFFFFF;
+            --light-gray: #F8F9FA;
+            --dark-gray: #333;
+            --shadow: 0 5px 15px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-gray);
+            color: var(--dark-gray);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        /* Header and Navigation */
+        header {
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo span {
+            color: var(--secondary);
+        }
+        
+        .logo img {
+            height: 50px;
+            margin-right: 10px;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .nav-links a {
+            color: var(--white);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .nav-links a:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: var(--secondary);
+            transition: var(--transition);
+        }
+        
+        .nav-links a:hover:after {
+            width: 100%;
+        }
+        
+        .nav-links a:hover {
+            color: var(--secondary);
+        }
+        
+        .user-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .user-actions .btn {
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+        
+        .btn-login {
+            background-color: transparent;
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+        }
+        
+        .btn-login:hover {
+            background-color: var(--secondary);
+            color: var(--primary);
+        }
+        
+        .btn-signup {
+            background-color: var(--secondary);
+            border: 2px solid var(--secondary);
+            color: var(--primary);
+        }
+        
+        .btn-signup:hover {
+            background-color: transparent;
+            color: var(--secondary);
+        }
+        
+        .btn-logout {
+            background-color: transparent;
+            border: 2px solid #f44336;
+            color: #f44336;
+            display: none; /* Initially hidden */
+        }
+        
+        .btn-logout:hover {
+            background-color: #f44336;
+            color: var(--white);
+        }
+        
+        .user-profile {
+            display: none;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .contact-buttons {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-right: 1rem;
+        }
+        
+        .contact-button {
+            background-color: var(--secondary);
+            color: var(--primary);
+            padding: 0.5rem;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .contact-button:hover {
+            transform: scale(1.1);
+        }
+        
+        .contact-button i {
+            font-size: 1.2rem;
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: var(--white);
+            padding: 10rem 2rem 4rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .chess-pieces {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0.1;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 22H5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1z" fill="white"/></svg>');
+            background-size: 100px;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            animation: fadeInDown 1s ease;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            margin: 0 auto 2rem;
+            animation: fadeInUp 1s ease;
+            max-width: 700px;
+        }
+        
+        .cta-button {
+            background-color: var(--secondary);
+            color: var(--primary);
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+            animation: pulse 2s infinite;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        /* Features Section */
+        .features {
+            padding: 4rem 2rem;
+            background-color: var(--white);
+        }
+        
+        .section-title {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 3rem;
+            font-size: 2.2rem;
+            position: relative;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 4px;
+            background-color: var(--secondary);
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .feature-card {
+            background-color: var(--light-gray);
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            text-align: center;
+            border-top: 4px solid var(--accent);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+        }
+        
+        .feature-card h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.4rem;
+        }
+        
+        /* Testimonials */
+        .testimonials {
+            padding: 4rem 2rem;
+            background-color: var(--light-gray);
+        }
+        
+        .testimonial-slider {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            height: 300px;
+        }
+        
+        .testimonial {
+            text-align: center;
+            padding: 2rem;
+            background-color: var(--white);
+            border-radius: 10px;
+            position: absolute;
+            width: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            box-shadow: var(--shadow);
+        }
+        
+        .testimonial.active {
+            opacity: 1;
+            z-index: 1;
+        }
+        
+        .testimonial .quote {
+            font-style: italic;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            position: relative;
+        }
+        
+        .testimonial .quote:before, 
+        .testimonial .quote:after {
+            content: '"';
+            font-size: 2rem;
+            color: var(--accent);
+            opacity: 0.5;
+        }
+        
+        .testimonial .author {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .testimonial .rating {
+            color: var(--secondary);
+            margin: 0.5rem 0;
+            font-size: 1.2rem;
+        }
+        
+        /* Pricing Section */
+        .pricing {
+            padding: 4rem 2rem;
+            background-color: var(--white);
+        }
+        
+        .pricing-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .pricing-card {
+            background-color: var(--light-gray);
+            border-radius: 10px;
+            padding: 2.5rem 2rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+        
+        .pricing-card.popular {
+            transform: scale(1.05);
+            border: 2px solid var(--secondary);
+        }
+        
+        .pricing-card.popular:before {
+            content: "Most Popular";
+            position: absolute;
+            top: 0;
+            right: 0;
+            background-color: var(--secondary);
+            color: var(--primary);
+            padding: 0.5rem 1.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-bottom-left-radius: 10px;
+        }
+        
+        .pricing-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        
+        .pricing-card.popular:hover {
+            transform: scale(1.05) translateY(-10px);
+        }
+        
+        .pricing-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .pricing-level {
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+        }
+        
+        .pricing-price {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+        
+        .pricing-price span {
+            font-size: 1rem;
+            color: var(--dark-gray);
+            font-weight: normal;
+        }
+        
+        .pricing-features {
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+        
+        .pricing-features li {
+            margin-bottom: 0.8rem;
+            position: relative;
+            padding-left: 1.8rem;
+        }
+        
+        .pricing-features li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: bold;
+        }
+        
+        .pricing-button {
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 0.8rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+        }
+        
+        .pricing-button:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-2px);
+        }
+        
+        /* Demo Class Form */
+        .demo-form-container {
+            display: none;
+            background-color: var(--white);
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            margin: 2rem auto;
+            max-width: 600px;
+        }
+        
+        .demo-form-title {
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+        
+        .demo-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .form-group label {
+            color: var(--primary);
+            font-weight: 500;
+        }
+        
+        .form-group input, 
+        .form-group select,
+        .form-group textarea {
+            padding: 0.8rem 1rem;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .form-group input:focus, 
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--accent);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(6, 214, 160, 0.2);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .other-language-group {
+            display: none;
+            margin-top: 0.5rem;
+        }
+        
+        .terms-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+        
+        .terms-checkbox input {
+            width: auto;
+        }
+        
+        .terms-link {
+            color: var(--primary);
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        
+        .submit-demo-btn {
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 1rem;
+        }
+        
+        .submit-demo-btn:hover {
+            background-color: var(--primary-light);
+        }
+        
+        .submit-demo-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        /* Booking Confirmation */
+        .booking-confirmation {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            background-color: var(--white);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            max-width: 600px;
+            margin: 2rem auto;
+        }
+        
+        .confirmation-icon {
+            font-size: 4rem;
+            color: #4CAF50;
+            margin-bottom: 1.5rem;
+        }
+        
+        .confirmation-title {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+        
+        .confirmation-text {
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+        
+        .close-confirmation {
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .close-confirmation:hover {
+            background-color: var(--primary-light);
+        }
+        
+        /* Terms and Conditions Modal */
+        .terms-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            z-index: 3000;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+        
+        .terms-content {
+            background-color: white;
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+        
+        .close-terms {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #777;
+        }
+        
+        .terms-title {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .terms-text {
+            max-height: 60vh;
+            overflow-y: auto;
+            padding: 1rem;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Activities Section */
+        .activities {
+            padding: 4rem 2rem;
+            background-color: var(--light-gray);
+        }
+        
+        .activities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .activity-card {
+            background-color: var(--white);
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .activity-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .activity-header h3 {
+            color: var(--primary);
+            font-size: 1.4rem;
+        }
+        
+        .view-all-btn {
+            background-color: var(--primary-light);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .view-all-btn:hover {
+            background-color: var(--primary);
+        }
+        
+        .activity-media {
+            position: relative;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            overflow: hidden;
+            height: 200px;
+        }
+        
+        .media-scroller {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+            gap: 0.5rem;
+            height: 100%;
+        }
+        
+        .media-scroller::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .media-item {
+            flex: 0 0 auto;
+            width: 100%;
+            height: 100%;
+            scroll-snap-align: start;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .media-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+        
+        .media-item:hover img {
+            transform: scale(1.05);
+        }
+        
+        .media-scroll-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .scroll-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #ccc;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .scroll-indicator.active {
+            background-color: var(--primary);
+            transform: scale(1.2);
+        }
+        
+        .activity-description {
+            color: var(--dark-gray);
+            font-size: 0.95rem;
+        }
+        
+        /* Gallery Modal */
+        .gallery-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            z-index: 4000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .gallery-content {
+            width: 90%;
+            max-width: 1000px;
+            height: 80%;
+            background-color: var(--white);
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .gallery-header {
+            padding: 1rem;
+            background-color: var(--primary);
+            color: var(--white);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .gallery-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .close-gallery {
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .gallery-body {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+        
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .gallery-item {
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            height: 200px;
+        }
+        
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+        
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+        
+        .gallery-item.video:after {
+            content: '\f04b';
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 900;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--white);
+            background-color: rgba(0,0,0,0.7);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        /* Media Viewer Modal */
+        .media-viewer {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            z-index: 5000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .media-content {
+            max-width: 90%;
+            max-height: 90%;
+        }
+        
+        .media-content img {
+            max-width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+        }
+        
+        .media-content video {
+            max-width: 100%;
+            max-height: 80vh;
+        }
+        
+        .close-media {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        /* Achievements Section */
+        .achievements {
+            padding: 4rem 2rem;
+            background-color: var(--white);
+        }
+        
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .achievement-card {
+            background-color: var(--light-gray);
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .achievement-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .achievement-icon {
+            font-size: 2.5rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+        
+        .achievement-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .achievement-title {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+        
+        /* User Subscription Info */
+        .subscription-info {
+            background-color: var(--primary-light);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .subscription-details {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .subscription-badge {
+            background-color: var(--secondary);
+            color: var(--primary);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .upgrade-btn {
+            background-color: var(--white);
+            color: var(--primary);
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .upgrade-btn:hover {
+            background-color: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        /* Footer */
+        footer {
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            text-align: left;
+        }
+        
+        .footer-section h3 {
+            color: var(--secondary);
+            margin-bottom: 1.5rem;
+            font-size: 1.4rem;
+        }
+        
+        .footer-links {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+        
+        .footer-links a {
+            color: var(--white);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .footer-links a:hover {
+            color: var(--secondary);
+        }
+        
+        .contact-info li {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+        
+        .social-icons {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .social-icon {
+            color: var(--white);
+            font-size: 1.5rem;
+            transition: var(--transition);
+        }
+        
+        .social-icon:hover {
+            color: var(--secondary);
+            transform: scale(1.2);
+        }
+        
+        .footer-bottom {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            animation: modalIn 0.3s ease;
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #777;
+        }
+        
+        .modal-title {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .input-group {
+            margin-bottom: 1rem;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+            font-weight: 500;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .input-group input:focus {
+            border-color: var(--accent);
+            outline: none;
+        }
+        
+        .modal-button {
+            width: 100%;
+            padding: 0.8rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .modal-button:hover {
+            background-color: var(--primary-light);
+        }
+        
+        .google-button {
+            background-color: #DB4437;
+        }
+        
+        .google-button:hover {
+            background-color: #c23325;
+        }
+        
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 1.5rem 0;
+            color: #777;
+        }
+        
+        .divider::before, .divider::after {
+            content: "";
+            flex: 1;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .divider span {
+            padding: 0 1rem;
+        }
+        
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .user-actions .btn {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.9rem;
+            }
+            
+            .pricing-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .pricing-card.popular {
+                transform: scale(1);
+            }
+            
+            .pricing-card.popular:hover {
+                transform: scale(1) translateY(-10px);
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+            
+            .activity-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .hero {
+                padding: 8rem 1rem 3rem;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .hero p {
+                font-size: 1rem;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .features-grid, .activities-grid, .achievements-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .testimonial-slider {
+                height: 350px;
+            }
+            
+            .contact-buttons {
+                margin-right: 0;
+                margin-bottom: 1rem;
+            }
+            
+            .demo-form-container {
+                padding: 1.5rem;
+            }
+            
+            .terms-content {
+                padding: 1.5rem;
+            }
+            
+            .subscription-info {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .gallery-content {
+                width: 95%;
+                height: 85%;
+            }
+            
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo">
+         <!--<img src="/assets/logo.png" alt="ChessRocks Logo">-->
+            CHESS<span>ROCKS</span>
+        </div>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#features">Features</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#activities">Activities</a>
+            <a href="#achievements">Achievements</a>
+        </div>
+        <div class="user-actions">
+            <div class="contact-buttons">
+                <a href="tel:+919940743620" class="contact-button" title="Call Us">
+                    <i class="fas fa-phone"></i>
+                </a>
+                <a href="https://wa.me/919940743620" class="contact-button" title="WhatsApp Us" target="_blank">
+                    <i class="fab fa-whatsapp"></i>
+                </a>
+            </div>
+            <div class="user-profile" style="display: none;">
+                <div class="user-avatar">JD</div>
+                <span class="user-name">John Doe</span>
+                <button class="btn btn-logout" id="logoutBtn" style="display: none;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+            <button class="btn btn-login" id="loginBtn" style="display: block;">Login</button>
+            <button class="btn btn-signup" id="signupBtn" style="display: block;">Sign Up</button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="chess-pieces"></div>
+        <div class="hero-content">
+            <h1>India's Best Personalized Online Chess Coaching</h1>
+            <p>"Chess is more than a game. It's a mirror of your mind." At ChessRocks, we don't just create players we build quality thinkers.</p>
+            <button class="cta-button" id="demoClassBtn">
+                <i class="fas fa-chess-board"></i>
+                Book Your Free Demo Class
+            </button>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <h2 class="section-title">Why Choose ChessRocks?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-crown"></i>
+                </div>
+                <h3>One Student, One Master</h3>
+                <p>Personalized 1-on-1 attention model with dedicated coaches for each student.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3>Chess Psychology</h3>
+                <p>Master the mental game with our specialized psychology modules.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <h3>Time Pressure Tactics</h3>
+                <p>Learn to make winning decisions even under time constraints.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-globe"></i>
+                </div>
+                <h3>Learn in Your Language</h3>
+                <p>English, Tamil, Malayalam, Kannada &amp; more available.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <h3>Tournament Ready</h3>
+                <p>Special modules to prepare you for competitive play.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3>Performance Guarantee</h3>
+                <p>Become FIDE-rated in a year or we'll coach you free until you do.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Class Form -->
+    <section class="demo-form-container" id="demoForm">
+        <h2 class="demo-form-title">Book Your Free Demo Class</h2>
+        <form class="demo-form" id="demoClassForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="demoName">Full Name</label>
+                    <input type="text" id="demoName" placeholder="Enter your full name" required="">
+                </div>
+                <div class="form-group">
+                    <label for="demoPhone">Phone Number</label>
+                    <input type="tel" id="demoPhone" placeholder="Enter your phone number" required="">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="demoAge">Age</label>
+                    <input type="number" id="demoAge" placeholder="Enter your age" required="">
+                </div>
+                <div class="form-group">
+                    <label for="demoGender">Gender</label>
+                    <select id="demoGender" required="">
+                        <option value="">Select gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="demoRating">Current Chess Rating (if any)</label>
+                <input type="text" id="demoRating" placeholder="Enter your rating (e.g., 1200)">
+            </div>
+            
+            <div class="form-group">
+                <label for="demoLanguage">Preferred Language</label>
+                <select id="demoLanguage" required="">
+                    <option value="">Select language</option>
+                    <option value="English">English</option>
+                    <option value="Hindi">Hindi</option>
+                    <option value="Tamil">Tamil</option>
+                    <option value="Malayalam">Malayalam</option>
+                    <option value="Kannada">Kannada</option>
+                    <option value="Telugu">Telugu</option>
+                    <option value="Other">Other</option>
+                </select>
+                <div class="other-language-group" id="otherLanguageGroup">
+                    <input type="text" id="otherLanguage" placeholder="Please specify your language">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="demoGoals">Your Chess Goals</label>
+                <textarea id="demoGoals" rows="3" placeholder="What do you want to achieve with chess coaching?"></textarea>
+            </div>
+            
+            <div class="terms-checkbox">
+                <input type="checkbox" id="acceptTerms" required="">
+                <label for="acceptTerms">I agree to the <span class="terms-link" id="viewTerms">Terms and Conditions</span></label>
+            </div>
+            
+            <button type="submit" class="submit-demo-btn" id="submitDemoBtn">Book Demo Class</button>
+        </form>
+    </section>
+
+    <!-- Booking Confirmation -->
+    <section class="booking-confirmation" id="bookingConfirmation">
+        <div class="confirmation-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <h2 class="confirmation-title">Demo Class Booked Successfully!</h2>
+        <p class="confirmation-text">Thank you for booking a demo class with ChessRocks. Our team will contact you within 24 hours to schedule your session.</p>
+        <button class="close-confirmation" id="closeConfirmation">Close</button>
+    </section>
+
+    <!-- Terms and Conditions Modal -->
+    <div class="terms-modal" id="termsModal">
+        <div class="terms-content">
+            <span class="close-terms" id="closeTerms">×</span>
+            <h2 class="terms-title">Terms and Conditions</h2>
+            <div class="terms-text">
+                <h3>1. Introduction</h3>
+                <p>Welcome to ChessRocks! These terms and conditions outline the rules and regulations for the use of our services.</p>
+                
+                <h3>2. Demo Class Booking</h3>
+                <p>By booking a demo class, you agree to provide accurate information and understand that:</p>
+                <ul>
+                    <li>The demo class is free of charge</li>
+                    <li>Duration of the demo class is 30 minutes</li>
+                    <li>Our team will contact you to schedule the session</li>
+                    <li>You must be available for the scheduled time</li>
+                </ul>
+                
+                <h3>3. Cancellation Policy</h3>
+                <p>If you need to cancel or reschedule your demo class, please notify us at least 24 hours in advance.</p>
+                
+                <h3>4. Privacy Policy</h3>
+                <p>We respect your privacy and will not share your personal information with third parties without your consent.</p>
+                
+                <h3>5. Intellectual Property</h3>
+                <p>All chess coaching materials provided during the demo class are the intellectual property of ChessRocks and may not be reproduced or distributed without permission.</p>
+                
+                <h3>6. Limitation of Liability</h3>
+                <p>ChessRocks shall not be liable for any indirect, incidental, special, consequential or punitive damages resulting from the use of our services.</p>
+                
+                <h3>7. Governing Law</h3>
+                <p>These terms shall be governed by and construed in accordance with the laws of India.</p>
+                
+                <h3>8. Changes to Terms</h3>
+                <p>We reserve the right to modify these terms at any time. Your continued use of our services constitutes acceptance of any changes.</p>
+            </div>
+            <button class="modal-button" id="acceptTermsBtn">I Accept</button>
+        </div>
+    </div>
+
+    <!-- Subscription Info -->
+    <div class="subscription-info" id="subscriptionInfo" style="display: none;">
+        <div class="subscription-details">
+            <span>Your current plan:</span>
+            <span class="subscription-badge" id="currentPlan">Intermediate</span>
+        </div>
+        <button class="upgrade-btn" id="upgradeBtn">Upgrade Plan</button>
+    </div>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials">
+        <h2 class="section-title">What Our Students Say</h2>
+        <div class="testimonial-slider">
+            <div class="testimonial">
+                <div class="quote">ChessRocks helped me break through my 1800 plateau. The personalized attention and mistake mapping were game-changers!</div>
+                <div class="rating">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="author">- Ramesh, Chennai (Rating: 1950)</div>
+            </div>
+            <div class="testimonial">
+                <div class="quote">The chess psychology module completely transformed how I approach tournaments. I'm now much more confident under pressure.</div>
+                <div class="rating">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="author">- Priya, Bangalore (Rating: 1650)</div>
+            </div>
+            <div class="testimonial active">
+                <div class="quote">As a beginner, the fundamentals course gave me a strong foundation. I went from 800 to 1200 in just 4 months!</div>
+                <div class="rating">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star-half-alt"></i>
+                </div>
+                <div class="author">- Arjun, Mumbai (Rating: 1200)</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section class="pricing" id="pricing">
+        <h2 class="section-title">Chess Coaching Plans</h2>
+        <div class="pricing-cards">
+            <div class="pricing-card">
+                <h3 class="pricing-title">Beginners</h3>
+                <div class="pricing-level">Rating below 1000</div>
+                <div class="pricing-price">₹2499<span>/month</span></div>
+                <ul class="pricing-features">
+                    <li>Fundamentals of opening, middle, and endgame</li>
+                    <li>Weekly live sessions (1-on-1 or small group)</li>
+                    <li>Fun-based approach with tactics and puzzles</li>
+                    <li>Interactive assignments to build core habits</li>
+                </ul>
+                <button class="pricing-button" data-plan="Beginners" data-amount="2499" data-link="https://rzp.io/l/q1pDtwI4">Enroll Now</button>
+            </div>
+            
+            <div class="pricing-card popular">
+                <h3 class="pricing-title">Intermediate</h3>
+                <div class="pricing-level">Rating 1000-1800</div>
+                <div class="pricing-price">₹2999<span>/month</span></div>
+                <ul class="pricing-features">
+                    <li>Personalized curriculum based on rating goals</li>
+                    <li>Tournament Readiness &amp; Time Pressure Handling</li>
+                    <li>Game Reviews &amp; Mistake Mapping</li>
+                    <li>Chess Psychology and Decision Science Modules</li>
+                </ul>
+                <button class="pricing-button" data-plan="Intermediate" data-amount="2999" data-link="https://rzp.io/l/cAcUBX0">Enroll Now</button>
+            </div>
+            
+            <div class="pricing-card">
+                <h3 class="pricing-title">Advanced</h3>
+                <div class="pricing-level">Rating 1800-2100</div>
+                <div class="pricing-price">₹3499<span>/month</span></div>
+                <ul class="pricing-features">
+                    <li>Advanced calculation techniques</li>
+                    <li>Opening preparation &amp; repertoire building</li>
+                    <li>Deep endgame studies and positional sacrifices</li>
+                    <li>Weekly game analysis + mindset training</li>
+                </ul>
+                <button class="pricing-button" data-plan="Advanced" data-amount="3499" data-link="https://rzp.io/l/1wnGesuY">Enroll Now</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Activities Section -->
+    <section class="activities" id="activities">
+        <h2 class="section-title">Our Activities</h2>
+        <div class="activities-grid">
+            <div class="activity-card">
+            <div class="activity-header">
+                <h3>Monthly Tournaments</h3>
+                <button class="view-all-btn" data-category="tournaments">View All</button>
+            </div>
+            <div class="activity-media" id="tournamentMedia">
+                <div class="media-scroller">
+                <div class="media-item" data-type="image" data-src="https://source.unsplash.com/random/600x400/?chess-tournament">
+                    <img src="assets/photos/image1.jpg" alt="Chess Tournament">
+                </div>
+                <div class="media-item" data-type="video">
+                    <img src="assets/photos/image3.jpg" alt="Tournament Video">
+                </div>
+                </div>
+                <div class="media-scroll-indicators">
+                <div class="scroll-indicator"></div>
+                <div class="scroll-indicator active"></div>
+                <div class="scroll-indicator"></div>
+                </div>
+            </div>
+            <p class="activity-description">Compete with other students in our monthly rated tournaments with prizes for top performers.</p>
+            </div>
+            <div class="activity-card">
+            <div class="activity-header">
+                <h3>Achievements</h3>
+                <button class="view-all-btn" data-category="Achievements">View All</button>
+            </div>
+            <div class="activity-media" id="lectureMedia">
+                <div class="media-scroller">
+                <div class="media-item" data-type="image" data-src="https://source.unsplash.com/random/600x400/?chess-competition">
+                    <img src="assets/photos/image2.jpg" alt="Chess Competition">
+                </div>
+                <div class="media-item" data-type="video">
+                    <img src="assets/photos/image4.jpg" alt="Guest Lecture">
+                </div>
+                </div>
+                <div class="media-scroll-indicators">
+                <div class="scroll-indicator"></div>
+                <div class="scroll-indicator active"></div>
+                <div class="scroll-indicator"></div>
+                </div>
+            </div>
+            <p class="activity-description">Monthly sessions with titled players and chess experts sharing their knowledge.</p>
+            </div>
+            <div class="activity-card">
+            <div class="activity-header">
+                <h3>Experience the Brand</h3>
+                <button class="view-all-btn" data-category="Experiance">View All</button>
+            </div>
+            <div class="activity-media" id="studentMedia">
+                <div class="media-scroller">
+                <div class="media-item" data-type="video">
+                    <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#1A5F7A;">
+                    Coming Soon
+                    </div>
+                </div>
+                </div>
+                <div class="media-scroll-indicators">
+                <div class="scroll-indicator active"></div>
+                <div class="scroll-indicator"></div>
+                <div class="scroll-indicator"></div>
+                </div>
+            </div>
+            <p class="activity-description">Watch our students' progress and learn from their game analyses.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Modal -->
+    <div class="gallery-modal" id="galleryModal">
+        <div class="gallery-content">
+            <div class="gallery-header">
+                <h3 class="gallery-title" id="galleryTitle">Gallery</h3>
+                <button class="close-gallery" id="closeGallery">×</button>
+            </div>
+            <div class="gallery-body">
+                <div class="gallery-grid" id="galleryGrid">
+                    <!-- Content will be inserted here dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Media Viewer Modal -->
+    <div class="media-viewer" id="mediaViewer">
+        <span class="close-media" id="closeMedia">×</span>
+        <div class="media-content" id="mediaContent">
+            <!-- Content will be inserted here dynamically -->
+        </div>
+    </div>
+
+    <!-- Achievements Section -->
+    <section class="achievements" id="achievements">
+        <h2 class="section-title">Student Achievements</h2>
+        <div class="achievements-grid">
+            <div class="achievement-card">
+                <div class="achievement-icon">
+                    <i class="fas fa-chess-pawn"></i>
+                </div>
+                <div class="achievement-number">150+</div>
+                <div class="achievement-title">FIDE Rated Players</div>
+            </div>
+            <div class="achievement-card">
+                <div class="achievement-icon">
+                    <i class="fas fa-chess-queen"></i>
+                </div>
+                <div class="achievement-number">25</div>
+                <div class="achievement-title">State Champions</div>
+            </div>
+            <div class="achievement-card">
+                <div class="achievement-icon">
+                    <i class="fas fa-chess-knight"></i>
+                </div>
+                <div class="achievement-number">12</div>
+                <div class="achievement-title">National Medalists</div>
+            </div>
+            <div class="achievement-card">
+                <div class="achievement-icon">
+                    <i class="fas fa-chess-rook"></i>
+                </div>
+                <div class="achievement-number">5</div>
+                <div class="achievement-title">International Players</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>About ChessRocks</h3>
+                <p>ChessRocks is India's premier personalized chess coaching platform, dedicated to helping players of all levels achieve their chess goals through customized training programs.</p>
+                <div class="social-icons">
+                    <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com/chessrocksclub?igsh=dzgzdnh5cjNueWU5 " class="social-icon"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul class="footer-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#pricing">Pricing</a></li>
+                    <li><a href="#activities">Activities</a></li>
+                    <li><a href="#achievements">Achievements</a></li>
+                    <li><a href="#" id="footerTermsLink">Terms &amp; Conditions</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <ul class="contact-info">
+                    <li>
+                        <i class="fas fa-phone"></i>
+                        <span>+91 9940743620, +91 8438315897</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-envelope"></i>
+                        <span>chessrocks.in@gmail.com</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-globe"></i>
+                        <span>www.chessrocks.in</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>© 2025 ChessRocks Club. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeModal">×</span>
+            <h2 class="modal-title">Login to Your Account</h2>
+            
+            <div class="input-group">
+                <label for="loginEmail">Email Address</label>
+                <input type="email" id="loginEmail" placeholder="Enter your email">
+            </div>
+            
+            <div class="input-group">
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" placeholder="Enter your password">
+            </div>
+            
+            <button class="modal-button" id="emailLoginBtn">
+                <i class="fas fa-envelope"></i>
+                Login with Email
+            </button>
+            
+            <div class="divider">
+                <span>or</span>
+            </div>
+            
+            <button class="modal-button google-button" id="googleLoginBtn">
+                <i class="fab fa-google"></i>
+                Login with Google
+            </button>
+            
+            <p style="text-align: center; margin-top: 1.5rem;">
+                Don't have an account? <a href="#" id="showSignup" style="color: var(--accent); font-weight: 500;">Sign Up</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div class="modal" id="signupModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeSignupModal">×</span>
+            <h2 class="modal-title">Create Your Account</h2>
+            
+            <div class="input-group">
+                <label for="signupName">Full Name</label>
+                <input type="text" id="signupName" placeholder="Enter your full name">
+            </div>
+            
+            <div class="input-group">
+                <label for="signupEmail">Email Address</label>
+                <input type="email" id="signupEmail" placeholder="Enter your email">
+            </div>
+            
+            <div class="input-group">
+                <label for="signupPassword">Password</label>
+                <input type="password" id="signupPassword" placeholder="Create a password">
+            </div>
+            
+            <div class="input-group">
+                <label for="signupConfirmPassword">Confirm Password</label>
+                <input type="password" id="signupConfirmPassword" placeholder="Confirm your password">
+            </div>
+            
+            <button class="modal-button" id="emailSignupBtn">
+                <i class="fas fa-user-plus"></i>
+                Create Account
+            </button>
+            
+            <div class="divider">
+                <span>or</span>
+            </div>
+            
+            <button class="modal-button google-button" id="googleSignupBtn">
+                <i class="fab fa-google"></i>
+                Sign Up with Google
+            </button>
+            
+            <p style="text-align: center; margin-top: 1.5rem;">
+                Already have an account? <a href="#" id="showLogin" style="color: var(--accent); font-weight: 500;">Login</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyA3RtC4fKnT-nEeEL7X0tXWhqm9Aj0h85U",
+            authDomain: "chessrocks-40c65.firebaseapp.com",
+            projectId: "chessrocks-40c65",
+            storageBucket: "chessrocks-40c65.appspot.com",
+            messagingSenderId: "1084942192056",
+            appId: "1:1084942192056:web:1b97704817c330d03fd34d",
+            measurementId: "G-2BJT6QV7BQ"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        
+        // DOM Elements
+        const loginModal = document.getElementById('loginModal');
+        const signupModal = document.getElementById('signupModal');
+        const loginBtn = document.getElementById('loginBtn');
+        const signupBtn = document.getElementById('signupBtn');
+        const closeModal = document.getElementById('closeModal');
+        const closeSignupModal = document.getElementById('closeSignupModal');
+        const showSignup = document.getElementById('showSignup');
+        const showLogin = document.getElementById('showLogin');
+        const emailLoginBtn = document.getElementById('emailLoginBtn');
+        const googleLoginBtn = document.getElementById('googleLoginBtn');
+        const emailSignupBtn = document.getElementById('emailSignupBtn');
+        const googleSignupBtn = document.getElementById('googleSignupBtn');
+        const userProfile = document.querySelector('.user-profile');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const loginBtns = document.querySelector('.btn-login');
+        const signupBtns = document.querySelector('.btn-signup');
+        const demoClassBtn = document.getElementById('demoClassBtn');
+        const demoForm = document.getElementById('demoForm');
+        const demoClassForm = document.getElementById('demoClassForm');
+        const bookingConfirmation = document.getElementById('bookingConfirmation');
+        const closeConfirmation = document.getElementById('closeConfirmation');
+        const pricingButtons = document.querySelectorAll('.pricing-button');
+        const demoLanguage = document.getElementById('demoLanguage');
+        const otherLanguageGroup = document.getElementById('otherLanguageGroup');
+        const otherLanguage = document.getElementById('otherLanguage');
+        const termsModal = document.getElementById('termsModal');
+        const viewTerms = document.getElementById('viewTerms');
+        const closeTerms = document.getElementById('closeTerms');
+        const acceptTermsBtn = document.getElementById('acceptTermsBtn');
+        const acceptTermsCheckbox = document.getElementById('acceptTerms');
+        const submitDemoBtn = document.getElementById('submitDemoBtn');
+        const footerTermsLink = document.getElementById('footerTermsLink');
+        const subscriptionInfo = document.getElementById('subscriptionInfo');
+        const currentPlan = document.getElementById('currentPlan');
+        const upgradeBtn = document.getElementById('upgradeBtn');
+        const mediaViewer = document.getElementById('mediaViewer');
+        const mediaContent = document.getElementById('mediaContent');
+        const closeMedia = document.getElementById('closeMedia');
+        const galleryModal = document.getElementById('galleryModal');
+        const galleryTitle = document.getElementById('galleryTitle');
+        const galleryGrid = document.getElementById('galleryGrid');
+        const closeGallery = document.getElementById('closeGallery');
+        const viewAllButtons = document.querySelectorAll('.view-all-btn');
+
+        // Gallery content
+        const galleryItems = {
+            tournaments: [
+                { type: 'image', src: "assets/photos/image1.jpg", title: 'Chessrocks oun tournament' },
+                { type: 'image', src: "assets/photos/image3.jpg", title: 'Our best players' }
+            ],
+            Achievements: [
+               { type: 'image', src: "assets/photos/image2.jpg", title: 'Winner Celebration' },
+                { type: 'image', src: "assets/photos/image4.jpg", title: 'Award Ceremony' }
+            ],
+            Experiance: [
+                { type: 'video', src: 'assets/videos/video1.mp4', title: 'Winner Celebration' }
+                
+            ]
+        };
+
+        // Initialize Activities Media
+        function initActivitiesMedia() {
+            const mediaScrollers = document.querySelectorAll('.media-scroller');
+            
+            mediaScrollers.forEach((scroller, index) => {
+                const indicators = scroller.nextElementSibling.querySelectorAll('.scroll-indicator');
+                let currentIndex = 0;
+                
+                // Update indicators based on scroll position
+                scroller.addEventListener('scroll', () => {
+                    const scrollPos = scroller.scrollLeft;
+                    const itemWidth = scroller.querySelector('.media-item').offsetWidth;
+                    currentIndex = Math.round(scrollPos / itemWidth);
+                    
+                    indicators.forEach((indicator, i) => {
+                        if (i === currentIndex) {
+                            indicator.classList.add('active');
+                        } else {
+                            indicator.classList.remove('active');
+                        }
+                    });
+                });
+                
+                // Click on indicators to scroll to specific item
+                indicators.forEach((indicator, i) => {
+                    indicator.addEventListener('click', () => {
+                        const itemWidth = scroller.querySelector('.media-item').offsetWidth;
+                        scroller.scrollTo({
+                            left: i * itemWidth,
+                            behavior: 'smooth'
+                        });
+                    });
+                });
+                
+                // Auto-scroll for media items
+                setInterval(() => {
+                    currentIndex = (currentIndex + 1) % indicators.length;
+                    const itemWidth = scroller.querySelector('.media-item').offsetWidth;
+                    scroller.scrollTo({
+                        left: currentIndex * itemWidth,
+                        behavior: 'smooth'
+                    });
+                }, 5000);
+            });
+            
+            // Add click event to media items to open media viewer
+            const mediaItems = document.querySelectorAll('.media-item');
+            mediaItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const type = item.dataset.type;
+                    const src = item.dataset.src;
+                    openMediaViewer(type, src);
+                });
+            });
+        }
+
+        // Open Gallery Modal
+        function openGallery(category) {
+            galleryTitle.textContent = `${category.charAt(0).toUpperCase() + category.slice(1)} Gallery`;
+            galleryGrid.innerHTML = '';
+            
+            if (galleryItems[category]) {
+                galleryItems[category].forEach(item => {
+                    const galleryItem = document.createElement('div');
+                    galleryItem.className = `gallery-item ${item.type === 'video' ? 'video' : ''}`;
+                    galleryItem.dataset.type = item.type;
+                    galleryItem.dataset.src = item.src;
+                    
+                    const img = document.createElement('img');
+                    img.src = item.type === 'video' ? 'https://source.unsplash.com/random/300x200/?chess' : item.src;
+                    img.alt = item.title;
+                    
+                    galleryItem.appendChild(img);
+                    galleryItem.addEventListener('click', () => {
+                        openMediaViewer(item.type, item.src);
+                    });
+                    
+                    galleryGrid.appendChild(galleryItem);
+                });
+            }
+            
+            galleryModal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close Gallery Modal
+        function closeGalleryModal() {
+            galleryModal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Open Media Viewer
+        function openMediaViewer(type, src) {
+            mediaContent.innerHTML = '';
+            
+            if (type === 'image') {
+                const img = document.createElement('img');
+                img.src = src;
+                img.alt = 'Chess Media';
+                mediaContent.appendChild(img);
+            } else if (type === 'video') {
+                const iframe = document.createElement('iframe');
+                iframe.src = src;
+                iframe.frameBorder = '0';
+                iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+                iframe.allowFullscreen = true;
+                mediaContent.appendChild(iframe);
+            }
+            
+            mediaViewer.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close Media Viewer
+        function closeMediaViewer() {
+            mediaViewer.style.display = 'none';
+            document.body.style.overflow = 'auto';
+            
+            // Stop video playback
+            const iframe = mediaContent.querySelector('iframe');
+            if (iframe) {
+                iframe.src = iframe.src; // Reset src to stop video
+            }
+        }
+
+        // Modal Functions
+        function openLoginModal() {
+            loginModal.style.display = 'flex';
+            signupModal.style.display = 'none';
+        }
+
+        function openSignupModal() {
+            signupModal.style.display = 'flex';
+            loginModal.style.display = 'none';
+        }
+
+        function closeModals() {
+            loginModal.style.display = 'none';
+            signupModal.style.display = 'none';
+        }
+
+        // Terms and Conditions Functions
+        function openTermsModal() {
+            termsModal.style.display = 'block';
+        }
+
+        function closeTermsModal() {
+            termsModal.style.display = 'none';
+        }
+
+        // Event Listeners for Modals
+        loginBtn.addEventListener('click', openLoginModal);
+        signupBtn.addEventListener('click', openSignupModal);
+        closeModal.addEventListener('click', closeModals);
+        closeSignupModal.addEventListener('click', closeModals);
+        showSignup.addEventListener('click', (e) => {
+            e.preventDefault();
+            openSignupModal();
+        });
+        showLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            openLoginModal();
+        });
+
+        // Gallery Event Listeners
+        viewAllButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const category = button.dataset.category;
+                openGallery(category);
+            });
+        });
+
+        closeGallery.addEventListener('click', closeGalleryModal);
+        galleryModal.addEventListener('click', (e) => {
+            if (e.target === galleryModal) {
+                closeGalleryModal();
+            }
+        });
+
+        // Media Viewer Event Listeners
+        closeMedia.addEventListener('click', closeMediaViewer);
+        mediaViewer.addEventListener('click', (e) => {
+            if (e.target === mediaViewer) {
+                closeMediaViewer();
+            }
+        });
+
+        // Terms and Conditions Event Listeners
+        viewTerms.addEventListener('click', openTermsModal);
+        footerTermsLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            openTermsModal();
+        });
+        closeTerms.addEventListener('click', closeTermsModal);
+        acceptTermsBtn.addEventListener('click', () => {
+            acceptTermsCheckbox.checked = true;
+            closeTermsModal();
+        });
+
+        // Demo Class Button
+        demoClassBtn.addEventListener('click', () => {
+            demoForm.style.display = 'block';
+            demoForm.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Close Confirmation
+        closeConfirmation.addEventListener('click', () => {
+            bookingConfirmation.style.display = 'none';
+        });
+
+        // Language Selection
+        demoLanguage.addEventListener('change', (e) => {
+            if (e.target.value === 'Other') {
+                otherLanguageGroup.style.display = 'block';
+                otherLanguage.required = true;
+            } else {
+                otherLanguageGroup.style.display = 'none';
+                otherLanguage.required = false;
+            }
+        });
+
+        // Demo Class Form Submission
+        demoClassForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Disable submit button to prevent multiple submissions
+            submitDemoBtn.disabled = true;
+            submitDemoBtn.textContent = 'Booking...';
+            
+            const name = document.getElementById('demoName').value;
+            const phone = document.getElementById('demoPhone').value;
+            const age = document.getElementById('demoAge').value;
+            const gender = document.getElementById('demoGender').value;
+            const rating = document.getElementById('demoRating').value;
+            const language = demoLanguage.value === 'Other' ? otherLanguage.value : demoLanguage.value;
+            const goals = document.getElementById('demoGoals').value;
+            
+            try {
+                // Save demo request to Firestore
+                await db.collection('demoRequests').add({
+                    name: name,
+                    phone: phone,
+                    age: age,
+                    gender: gender,
+                    rating: rating || 'Not rated',
+                    language: language,
+                    goals: goals,
+                    status: 'pending',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    timestamp: new Date().toISOString()
+                });
+                
+                // Show confirmation message
+                demoForm.style.display = 'none';
+                bookingConfirmation.style.display = 'block';
+                bookingConfirmation.scrollIntoView({ behavior: 'smooth' });
+                demoClassForm.reset();
+                
+            } catch (error) {
+                console.error('Error details:', error);
+                alert('Error submitting demo request. Please check console for details.');
+            } finally {
+                // Re-enable submit button
+                submitDemoBtn.disabled = false;
+                submitDemoBtn.textContent = 'Book Demo Class';
+            }
+        });
+
+        // Pricing Buttons - Redirect to Razorpay
+        pricingButtons.forEach(button => {
+            button.addEventListener('click', async (e) => {
+                const plan = e.target.dataset.plan;
+                const amount = e.target.dataset.amount;
+                const link = e.target.dataset.link;
+                
+                // Check if user is logged in
+                const user = auth.currentUser;
+                if (!user) {
+                    alert('Please login or sign up before enrolling.');
+                    openLoginModal();
+                    return;
+                }
+                
+                // Save enrollment data before redirecting
+                try {
+                    await db.collection('enrollments').add({
+                        userId: user.uid,
+                        userName: user.displayName || user.email,
+                        userEmail: user.email,
+                        plan: plan,
+                        amount: amount,
+                        status: 'pending',
+                        paymentLink: link,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    
+                    // Redirect to payment page
+                    window.location.href = link;
+                } catch (error) {
+                    console.error('Error saving enrollment:', error);
+                    alert('Error processing enrollment. Please try again.');
+                }
+            });
+        });
+
+        // Upgrade Button
+        upgradeBtn.addEventListener('click', () => {
+            document.getElementById('pricing').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Login with Email
+        emailLoginBtn.addEventListener('click', () => {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!email || !password) {
+                alert('Please enter both email and password');
+                return;
+            }
+            
+            auth.signInWithEmailAndPassword(email, password)
+                .then(() => {
+                    closeModals();
+                })
+                .catch(error => {
+                    alert(`Login error: ${error.message}`);
+                });
+        });
+
+        // Login with Google
+        googleLoginBtn.addEventListener('click', () => {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            auth.signInWithPopup(provider)
+                .then(() => {
+                    closeModals();
+                })
+                .catch(error => {
+                    alert(`Google login error: ${error.message}`);
+                });
+        });
+
+        // Signup with Email
+        emailSignupBtn.addEventListener('click', () => {
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('signupConfirmPassword').value;
+            
+            if (!name || !email || !password || !confirmPassword) {
+                alert('Please fill all fields');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                alert("Passwords don't match!");
+                return;
+            }
+            
+            auth.createUserWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    // Update user profile
+                    return userCredential.user.updateProfile({
+                        displayName: name
+                    }).then(() => {
+                        return userCredential.user;
+                    });
+                })
+                .then(() => {
+                    closeModals();
+                })
+                .catch(error => {
+                    alert(`Signup error: ${error.message}`);
+                });
+        });
+
+        // Signup with Google
+        googleSignupBtn.addEventListener('click', () => {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            auth.signInWithPopup(provider)
+                .then(() => {
+                    closeModals();
+                })
+                .catch(error => {
+                    alert(`Google signup error: ${error.message}`);
+                });
+        });
+
+        // Logout
+        logoutBtn.addEventListener('click', () => {
+            auth.signOut();
+        });
+
+        // Check User Subscription
+        async function checkUserSubscription(userId) {
+            try {
+                const querySnapshot = await db.collection('enrollments')
+                    .where('userId', '==', userId)
+                    .where('status', '==', 'active')
+                    .orderBy('createdAt', 'desc')
+                    .limit(1)
+                    .get();
+                
+                if (!querySnapshot.empty) {
+                    const doc = querySnapshot.docs[0];
+                    const data = doc.data();
+                    
+                    // Show subscription info
+                    subscriptionInfo.style.display = 'flex';
+                    currentPlan.textContent = data.plan || 'Unknown';
+                    
+                    // Scroll to pricing section when clicking upgrade
+                    upgradeBtn.addEventListener('click', () => {
+                        document.getElementById('pricing').scrollIntoView({ behavior: 'smooth' });
+                    });
+                } else {
+                    subscriptionInfo.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error checking subscription:', error);
+            }
+        }
+
+        // Auth State Listener
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                // User is signed in
+                userProfile.style.display = 'flex';
+                loginBtns.style.display = 'none';
+                signupBtns.style.display = 'none';
+                logoutBtn.style.display = 'block';
+                
+                // Update user info
+                const userName = user.displayName || user.email.split('@')[0];
+                document.querySelector('.user-name').textContent = userName;
+                document.querySelector('.user-avatar').textContent = userName.charAt(0).toUpperCase();
+                
+                // Check user subscription
+                checkUserSubscription(user.uid);
+                
+            } else {
+                // User is signed out
+                userProfile.style.display = 'none';
+                loginBtns.style.display = 'block';
+                signupBtns.style.display = 'block';
+                logoutBtn.style.display = 'none';
+                subscriptionInfo.style.display = 'none';
+            }
+        });
+
+        // Testimonial Slider
+        let currentTestimonial = 0;
+        const testimonials = document.querySelectorAll('.testimonial');
+        
+        function showTestimonial(index) {
+            testimonials.forEach(testimonial => {
+                testimonial.classList.remove('active');
+            });
+            testimonials[index].classList.add('active');
+        }
+        
+        setInterval(() => {
+            currentTestimonial = (currentTestimonial + 1) % testimonials.length;
+            showTestimonial(currentTestimonial);
+        }, 5000);
+        
+        // Smooth Scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // Pricing Card Animation
+        const pricingCards = document.querySelectorAll('.pricing-card');
+        pricingCards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = card.classList.contains('popular') 
+                    ? 'scale(1.08) translateY(-10px)' 
+                    : 'translateY(-10px)';
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = card.classList.contains('popular') 
+                    ? 'scale(1.05)' 
+                    : 'translateY(0)';
+            });
+        });
+        
+        // Initialize activities media on load
+        document.addEventListener('DOMContentLoaded', () => {
+            showTestimonial(0);
+            initActivitiesMedia();
+        });
+    </script>
+
+</body></html>
